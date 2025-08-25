@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Imposto</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f0f0f;
+      color: #f1f1f1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: #1c1c1c;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0px 0px 15px rgba(0,0,0,0.7);
+      width: 100%;
+      max-width: 400px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #4cafef;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      margin-top: 15px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      background: #2b2b2b;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #4cafef;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: #3a9bdc;
+    }
+
+    .resultado {
+      margin-top: 20px;
+      padding: 15px;
+      background: #2a2a2a;
+      border-radius: 10px;
+      font-size: 14px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Calculadora de Imposto</h2>
+    <form id="calcForm">
+      <label for="salario">Salário Bruto (R$):</label>
+      <input type="number" id="salario" name="salario" required>
+
+      <label for="dependentes">Número de Dependentes:</label>
+      <input type="number" id="dependentes" name="dependentes" required>
+
+      <button type="submit">Calcular</button>
+    </form>
+
+    <div class="resultado" id="resultado">
+      <h3>Resultado:</h3>
+      <p id="output"></p>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("calcForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      const salario = document.getElementById("salario").value;
+      const dependentes = document.getElementById("dependentes").value;
+
+      const response = await fetch("/calcular", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          salario: salario,
+          dependentes: dependentes
+        })
+      });
+
+      const result = await response.json();
+
+      document.getElementById("resultado").style.display = "block";
+      document.getElementById("output").innerText = 
+        `Salário Bruto: R$${result.salario_bruto.toFixed(2)}\n` +
+        `Dependentes: ${result.dependentes}\n` +
+        `Base de Cálculo: R$${result.base_calculo.toFixed(2)}\n` +
+        `Alíquota: ${result.aliquota}\n` +
+        `Imposto a pagar: R$${result.imposto.toFixed(2)}`;
+    });
+  </script>
+</body>
+</html>
